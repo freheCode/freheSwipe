@@ -420,7 +420,12 @@ function fadeOutIcons() {
 // Gesture Handlers
 //---------------------------------------------------------------------//
 function onTouchStart(e) {
-  if (!settings.enabled || isExcluded() || isInput(e.target)) return;
+  if (!settings.enabled || isExcluded() || isInput(e.target)) {
+    // Ignore the whole touch. Otherwise touchmove/touchend would evaluate it
+    // against the stale dragStart/edgeStart of the previous touch.
+    cancelledGesture = true;
+    return;
+  }
   const t = e.changedTouches[0];
   dragStart = { x: t.clientX, y: t.clientY, scrollY: window.scrollY };
   gestureAxis = null;
@@ -715,10 +720,13 @@ function onResize() {
 }
 
 function addListeners() {
-  document.body.addEventListener("touchstart", onTouchStart, { passive: true });
-  document.body.addEventListener("touchmove", onTouchMove, { passive: true });
-  document.body.addEventListener("touchend", onTouchEnd);
-  document.body.addEventListener("touchcancel", hideIcons);
+  // Capture phase on window: pages calling stopPropagation() on touch events
+  // must not hide touchstart from us while touchmove/touchend still arrive.
+  const opts = { passive: true, capture: true };
+  window.addEventListener("touchstart", onTouchStart, opts);
+  window.addEventListener("touchmove", onTouchMove, opts);
+  window.addEventListener("touchend", onTouchEnd, opts);
+  window.addEventListener("touchcancel", hideIcons, opts);
   window.addEventListener("resize", onResize, { passive: true });
 }
 
