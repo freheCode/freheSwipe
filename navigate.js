@@ -720,10 +720,13 @@ function onResize() {
 }
 
 function addListeners() {
-  document.body.addEventListener("touchstart", onTouchStart, { passive: true });
-  document.body.addEventListener("touchmove", onTouchMove, { passive: true });
-  document.body.addEventListener("touchend", onTouchEnd);
-  document.body.addEventListener("touchcancel", hideIcons);
+  // Capture phase on window: pages calling stopPropagation() on touch events
+  // must not hide touchstart from us while touchmove/touchend still arrive.
+  const opts = { passive: true, capture: true };
+  window.addEventListener("touchstart", onTouchStart, opts);
+  window.addEventListener("touchmove", onTouchMove, opts);
+  window.addEventListener("touchend", onTouchEnd, opts);
+  window.addEventListener("touchcancel", hideIcons, opts);
   window.addEventListener("resize", onResize, { passive: true });
 }
 
