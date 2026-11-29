@@ -420,7 +420,12 @@ function fadeOutIcons() {
 // Gesture Handlers
 //---------------------------------------------------------------------//
 function onTouchStart(e) {
-  if (!settings.enabled || isExcluded() || isInput(e.target)) return;
+  if (!settings.enabled || isExcluded() || isInput(e.target)) {
+    // Ignore the whole touch. Otherwise touchmove/touchend would evaluate it
+    // against the stale dragStart/edgeStart of the previous touch.
+    cancelledGesture = true;
+    return;
+  }
   const t = e.changedTouches[0];
   dragStart = { x: t.clientX, y: t.clientY, scrollY: window.scrollY };
   gestureAxis = null;
