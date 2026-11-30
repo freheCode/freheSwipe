@@ -44,6 +44,10 @@ function initializeElements() {
     colorInp: document.getElementById("accent-color"),
     hVal: document.getElementById("horizontal-val"),
     vVal: document.getElementById("vertical-val"),
+    ehRange: document.getElementById("edge-horizontal"),
+    evRange: document.getElementById("edge-vertical"),
+    ehVal: document.getElementById("edge-horizontal-val"),
+    evVal: document.getElementById("edge-vertical-val"),
     sites: document.getElementById("sites"),
     newDomain: document.getElementById("new-domain"),
     addSite: document.getElementById("add-site"),
@@ -74,6 +78,7 @@ async function restore() {
     enabled: true,
     gestures: { back: true, forward: true, reload: true, up: true },
     sensitivity: { horizontal: 0.296, vertical: 0.296 },
+    edgeZone: { horizontal: 1, vertical: 1 },
     siteRules: {},
     style: "classic",
     color: "#00A8FF",
@@ -87,6 +92,7 @@ async function restore() {
     defaults.sensitivity,
     s.config?.sensitivity
   );
+  cfg.edgeZone = Object.assign({}, defaults.edgeZone, s.config?.edgeZone);
 
   els.enabled.checked = cfg.enabled;
   els.back.checked = cfg.gestures.back;
@@ -114,6 +120,11 @@ async function restore() {
   els.hVal.textContent = clamp(hPct);
   els.vRange.value = clamp(vPct);
   els.vVal.textContent = clamp(vPct);
+
+  // Edge zones: stored as fraction, shown as percent (1..100)
+  const edgePct = (f) => Math.max(1, Math.min(100, Math.round(f * 100)));
+  els.ehRange.value = els.ehVal.textContent = edgePct(cfg.edgeZone.horizontal);
+  els.evRange.value = els.evVal.textContent = edgePct(cfg.edgeZone.vertical);
 
   const theme = cfg.theme ?? "auto";
   await updateThemeUI(theme, els.themeIcon, els.themeLabel, els.themeDesc);
@@ -505,6 +516,9 @@ async function save() {
   cfg.sensitivity.vertical =
     SENSITIVITY_MAX_THRESHOLD - ((vSliderVal - 1) / 99) * SENSITIVITY_RANGE;
 
+  cfg.edgeZone.horizontal = els.ehRange.value / 100;
+  cfg.edgeZone.vertical = els.evRange.value / 100;
+
   await chrome.storage.local.set({ config: cfg });
   renderSites();
 }
@@ -582,6 +596,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   [
     [els.hRange, els.hVal],
     [els.vRange, els.vVal],
+    [els.ehRange, els.ehVal],
+    [els.evRange, els.evVal],
   ].forEach(([range, val]) => {
     range.oninput = async () => {
       val.textContent = range.value;

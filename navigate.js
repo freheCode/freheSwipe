@@ -24,6 +24,7 @@ let settings = {
   enabled: true,
   gestures: { back: true, forward: true, reload: true, up: true },
   sensitivity: { horizontal: 0.1, vertical: 0.3 },
+  edgeZone: { horizontal: 1, vertical: 1 }, // gestures start only here, 1 = anywhere
   exclusions: [],
   siteRules: {},
   style: "classic",
@@ -342,6 +343,11 @@ function armPx(axis) {
   return Math.max(SENSE.minPx, triggerPx(axis) * SENSE.armRatio);
 }
 
+// Width of the window edge zone in which a gesture must start
+function edgeZonePx(axis) {
+  return axisLen(axis) * clamp(settings.edgeZone?.[axis] ?? 1, 0.01, 1);
+}
+
 function atTop(target = document.elementFromPoint(dragStart.x, dragStart.y)) {
   let node = target;
   while (node && node !== document.body) {
@@ -428,14 +434,18 @@ function onTouchStart(e) {
   gestureMaxProgress = 0;
   activeIcon = null;
 
-  // Snapshot edge state at touchstart (so gestures can’t arm mid-swipe)
+  // Snapshot edge state at touchstart (so gestures can’t arm mid-swipe).
+  // Only touches starting in the window's edge zone can become gestures,
+  // so swiping inside the page (e.g. carousels) doesn't navigate.
+  const zx = edgeZonePx("horizontal");
+  const zy = edgeZonePx("vertical");
   const startTarget =
     document.elementFromPoint(t.clientX, t.clientY) || e.target;
   edgeStart = {
-    top: atTop(startTarget),
-    bottom: atBottom(startTarget),
-    left: !canScrollLeft(startTarget),
-    right: !canScrollRight(startTarget),
+    top: t.clientY <= zy && atTop(startTarget),
+    bottom: t.clientY >= window.innerHeight - zy && atBottom(startTarget),
+    left: t.clientX <= zx && !canScrollLeft(startTarget),
+    right: t.clientX >= window.innerWidth - zx && !canScrollRight(startTarget),
   };
 }
 
@@ -702,6 +712,7 @@ async function loadSettings() {
     ...stored,
     gestures: { ...settings.gestures, ...(stored.gestures || {}) },
     sensitivity: { ...settings.sensitivity, ...(stored.sensitivity || {}) },
+    edgeZone: { ...settings.edgeZone, ...(stored.edgeZone || {}) },
     overlay: { ...settings.overlay, ...(stored.overlay || {}) },
   };
 

@@ -23,6 +23,7 @@ Swipe **left**, **right**, or **down** to navigate **Back**, **Forward**, or **R
 - 🔹 **Back / Forward** — one‑finger horizontal swipes  
 - 🔹 **Pull‑Down Reload** — drag downward from the top to refresh  
 - 🔹 **Adjustable Sensitivity** — tune swipe distance to your liking  
+- 🔹 **Edge Zones** — optionally start gestures only near the window edge, so carousels stay usable  
 - 🔹 **Per‑Site Control** — allow or disable gestures by site or direction  
 - 🔹 **Quick Toggle Popup** — instantly disable gestures for the current page  
 - 🔹 **Full Options Page** — configure everything in a clean, intuitive UI  
